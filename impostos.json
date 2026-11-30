@@ -1,0 +1,8 @@
+[
+  ["2551-001", "DI000001", "DI000", "DIFAL", "12%", "-", "-", "-", "-", "IP-IC-ICDF-PI-CF", "DIFAL - ICMS 17% - 12% - IPI 0% PIS COFINS 0%", "30,00%", "2551", "6551"],
+  ["2556-001", "DI000002", "DI000", "DIFAL", "7%", "-", "-", "-", "-", "IP-IC-ICDF-PI-CF", "DIFAL - ICMS 17% - 7% - IPI 0% - PIS COFINS 0%", "25,00%", "2556", "6556"],
+  ["2556-002", "DI000003", "DI000", "DIFAL", "7%", "-", "-", "-", "-", "DIFAL POR DENTRO", "DIFAL - ICMS 17% - 7% - IPI 0% - PIS COFINS 0%", "25,00%", "2556", "6556"],
+  ["2556-003", "DI000004", "DI000", "DIFAL", "12%", "-", "-", "-", "-", "DIFAL POR DENTRO", "DIFAL - ICMS 17% - 12% - IPI 0% - PIS COFINS 0%", "22,00%", "2556", "6556"],
+  ["E00000AT", "EA000001", "EA0000", "Ativo", "-", "-", "-", "-", "-", "IC-IP-PISEX-COEX", "SEM CRÉDITO ICMS 0% - IPI 0% - PIS 0% - COF 0% - IMOBILIZADO: ESCRITÓRIO/INFORMATICA/VEICULOS", "0,00%", "1551", "5551"],
+  ["E0004AT", "EAI0PC01", "EAI0PC", "Ativo", "4%", "-", "1,65%", "7,60%", "-", "IC-IP-PISEX-COEX", "ICMS 4% - IPI 0% - PIS 1,65% - COFINS 7,60% - IMOBILIZADO: EDIFICAÇÕES/INSTALAÇÕES", "13,25%", "1551", "5551"]
+]
