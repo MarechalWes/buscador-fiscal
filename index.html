@@ -492,6 +492,61 @@
   </div>
 </div>
 
+<!-- 6. GERADOR DE PROMPT PARA ATRIBUIÇÃO DE PEDIDOS (CSV) -->
+  <div class="prompt-module-card">
+    <div class="module-header">
+      <div class="module-title">🤖 Gerador de Prompt para Atribuir Pedidos <span>(Exportar CSV ➔ Prompt IA)</span></div>
+      <div class="module-actions">
+        <button class="btn-toggle-module" id="btnTogglePrompt" onclick="alternarModulo('promptBody', 'btnTogglePrompt', 'prompt_col')">➖ Recolher Módulo</button>
+      </div>
+    </div>
+
+    <div id="promptBody" style="display:flex; flex-direction:column; gap:14px;">
+      <div class="prompt-toolbar">
+        <label class="btn-upload-csv" for="inputCsvAtendimento">
+          📂 Importar CSV do Relatório
+        </label>
+        <input type="file" id="inputCsvAtendimento" accept=".csv,text/csv" style="display:none;" onchange="importarCsvAtendimento(event)">
+
+        <select id="filtroTipoDocPrompt" class="prompt-select" onchange="gerarPromptAtribuicao()">
+          <option value="todos">Tipo: Todos (NF-e / CT-e)</option>
+          <option value="nfe">Apenas NF-e</option>
+          <option value="cte">Apenas CT-e</option>
+        </select>
+
+        <select id="estiloPromptSelect" class="prompt-select" onchange="gerarPromptAtribuicao()">
+          <option value="cabecalho">Estilo 1: Regra no Topo + Lista (Recomendado)</option>
+          <option value="linha_unica">Estilo 2: Linha Estruturada (= Atribua o pedido)</option>
+          <option value="original">Estilo 3: Frase Corrida (Fornecedor, CNPJ, Nota...)</option>
+        </select>
+
+        <label class="prompt-check">
+          <input type="checkbox" id="chkIncluirTipoPrompt" checked onchange="gerarPromptAtribuicao()"> Tipo Doc
+        </label>
+        <label class="prompt-check">
+          <input type="checkbox" id="chkIncluirFilialPrompt" checked onchange="gerarPromptAtribuicao()"> Filial
+        </label>
+        <label class="prompt-check">
+          <input type="checkbox" id="chkSomenteComPedidoPrompt" checked onchange="gerarPromptAtribuicao()"> Só com Pedido SAP
+        </label>
+
+        <button class="btn-key-clear" onclick="limparPromptAtendimento()">Limpar</button>
+      </div>
+
+      <textarea id="rawCsvInputPrompt" class="prompt-raw-textarea" rows="4" placeholder="Selecione um arquivo .csv acima ou cole aqui as linhas do relatório de atendimento fiscal (separadas por ; ou tabulação)..." oninput="gerarPromptAtribuicao()"></textarea>
+
+      <div class="prompt-output-header">
+        <span id="promptResumoContagem" style="font-size:0.78rem; color:var(--text-muted); font-weight:700;">0 registros formatados</span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-action" onclick="baixarPromptTxt()">💾 Baixar .TXT</button>
+          <button class="btn-sefaz-consult" id="btnCopiarPromptIa" onclick="copiarPromptAtribuicao(this)">📋 Copiar Prompt para IA</button>
+        </div>
+      </div>
+
+      <textarea id="promptGeradoOutput" class="prompt-output-textarea" rows="7" readonly placeholder="O prompt formatado aparecerá aqui pronto para copiar e colar na IA..."></textarea>
+    </div>
+  </div>
+  
 <script src="app.js"></script>
 </body>
 </html>
