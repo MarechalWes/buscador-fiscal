@@ -1431,3 +1431,175 @@ try { carregarEstadosModulosSalvos(); } catch(e) {}
 try { atualizarDescricaoCFOP('nfe'); atualizarDescricaoCFOP('cte'); } catch(e) {}
 try { carregarBaseIBGE(); } catch(e) {}
 carregarImpostos();
+
+/* GERADOR DE PROMPT PARA ATRIBUIÇÃO DE PEDIDOS (CSV) */
+function importarCsvAtendimento(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    document.getElementById('rawCsvInputPrompt').value = e.target.result || "";
+    gerarPromptAtribuicao();
+  };
+  reader.readAsText(file, 'UTF-8');
+}
+
+function dividirLinhaCsv(linha, sep) {
+  const resultado = [];
+  let atual = "";
+  let entreAspas = false;
+  for (let i = 0; i < linha.length; i++) {
+    const ch = linha[i];
+    if (ch === '"') {
+      entreAspas = !entreAspas;
+    } else if (ch === sep && !entreAspas) {
+      resultado.push(atual.trim());
+      atual = "";
+    } else {
+      atual += ch;
+    }
+  }
+  resultado.push(atual.trim());
+  return resultado;
+}
+
+function parsearRegistrosAtendimento(texto) {
+  const linhas = texto.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
+  if (linhas.length === 0) return [];
+
+  const primeiraLinha = linhas[0];
+  let sep = ";";
+  if (primeiraLinha.includes("\t")) sep = "\t";
+  else if (!primeiraLinha.includes(";") && primeiraLinha.includes(",")) sep = ",";
+
+  const colunasPrimeira = dividirLinhaCsv(primeiraLinha, sep).map(c => normalizar(c));
+  const temCabecalho = colunasPrimeira.some(c =>
+    c.includes("pedido") || c.includes("fornecedor") || c.includes("cnpj") || c.includes("doc fiscal")
+  );
+
+  let idxTipo = 10, idxPedido = 11, idxDoc = 12, idxCnpj = 13, idxForn = 14, idxFilial = 15;
+  let inicioDados = 0;
+
+  if (temCabecalho) {
+    inicioDados = 1;
+    const findCol = (nomes) => colunasPrimeira.findIndex(c => nomes.some(n => c.includes(n)));
+    const cTipo = findCol(["tipo documento", "tipo doc", "modelo"]);
+    const cPed = findCol(["pedido sap", "pedido"]);
+    const cDoc = findCol(["nr doc fiscal", "numero da nota", "nota", "nf"]);
+    const cCnpj = findCol(["cnpj fornecedor", "cnpj"]);
+    const cForn = findCol(["fornecedor", "razao"]);
+    const cFil = findCol(["filial", "empresa"]);
+
+    if (cTipo >= 0) idxTipo = cTipo;
+    if (cPed >= 0) idxPedido = cPed;
+    if (cDoc >= 0) idxDoc = cDoc;
+    if (cCnpj >= 0) idxCnpj = cCnpj;
+    if (cForn >= 0) idxForn = cForn;
+    if (cFil >= 0) idxFilial = cFil;
+  }
+
+  const registros = [];
+  for (let i = inicioDados; i < linhas.length; i++) {
+    const cols = dividirLinhaCsv(linhas[i], sep);
+    if (cols.length < 4) continue;
+
+    const tipo = (cols[idxTipo] || "").replace(/^"|"$/g, "").trim();
+    const pedido = (cols[idxPedido] || "").replace(/^"|"$/g, "").trim();
+    const doc = (cols[idxDoc] || "").replace(/^"|"$/g, "").trim();
+    const cnpj = (cols[idxCnpj] || "").replace(/^"|"$/g, "").trim();
+    const fornecedor = (cols[idxForn] || "").replace(/^"|"$/g, "").trim();
+    const filial = (cols[idxFilial] || "").replace(/^"|"$/g, "").trim();
+
+    if (!fornecedor && !doc && !pedido) continue;
+    registros.push({ tipo, pedido, doc, cnpj, fornecedor, filial });
+  }
+  return registros;
+}
+
+function gerarPromptAtribuicao() {
+  const rawTexto = document.getElementById('rawCsvInputPrompt').value;
+  const outputEl = document.getElementById('promptGeradoOutput');
+  const resumoEl = document.getElementById('promptResumoContagem');
+
+  const filtroTipo = document.getElementById('filtroTipoDocPrompt').value;
+  const estilo = document.getElementById('estiloPromptSelect').value;
+  const incluirTipo = document.getElementById('chkIncluirTipoPrompt').checked;
+  const incluirFilial = document.getElementById('chkIncluirFilialPrompt').checked;
+  const somenteComPedido = document.getElementById('chkSomenteComPedidoPrompt').checked;
+
+  let lista = parsearRegistrosAtendimento(rawTexto);
+
+  if (somenteComPedido) {
+    lista = lista.filter(r => r.pedido && r.pedido !== "—" && r.pedido !== "-");
+  }
+  if (filtroTipo !== "todos") {
+    lista = lista.filter(r => normalizar(r.tipo) === filtroTipo);
+  }
+
+  resumoEl.textContent = `${lista.length} ${lista.length === 1 ? 'registro formatado' : 'registros formatados'}`;
+
+  if (lista.length === 0) {
+    outputEl.value = "";
+    return;
+  }
+
+  const linhasFormatadas = lista.map(r => {
+    const tipoUpper = (r.tipo || "DOC").toUpperCase();
+    const pedLimpo = r.pedido || "SEM_PEDIDO";
+    const extraTipo = incluirTipo ? `[${tipoUpper}] ` : "";
+    const extraFilial = (incluirFilial && r.filial && r.filial !== "—") ? ` | Filial: ${r.filial}` : "";
+
+    if (estilo === "linha_unica") {
+      return `${extraTipo}Nota ${r.doc} | Fornecedor: ${r.fornecedor} (${r.cnpj})${extraFilial} = Atribua o pedido "${pedLimpo}"`;
+    }
+    if (estilo === "original") {
+      const prefixoTipo = incluirTipo ? `(${tipoUpper}) ` : "";
+      const sufixoFilial = (incluirFilial && r.filial && r.filial !== "—") ? `, filial ${r.filial}` : "";
+      return `Fornecedor ${r.fornecedor}, CNPJ ${r.cnpj}, numero da nota ${r.doc}${prefixoTipo}${sufixoFilial}, atribua o pedido ${pedLimpo}.`;
+    }
+    // Estilo padrão: regra no topo + lista
+    return `- ${extraTipo}Nota ${r.doc} | CNPJ ${r.cnpj} (${r.fornecedor})${extraFilial} -> Pedido SAP: "${pedLimpo}"`;
+  });
+
+  if (estilo === "cabecalho") {
+    const cabecalho = "Localize cada documento fiscal pelo Número da Nota, Fornecedor e CNPJ (e tipo/filial quando informados) e atribua o respectivo Pedido SAP:";
+    outputEl.value = `${cabecalho}\n${linhasFormatadas.join("\n")}`;
+  } else {
+    outputEl.value = linhasFormatadas.join("\n");
+  }
+}
+
+function copiarPromptAtribuicao(btn) {
+  const out = document.getElementById('promptGeradoOutput');
+  if (!out || !out.value.trim()) {
+    alert("Importe ou cole os dados do relatório CSV primeiro.");
+    return;
+  }
+  navigator.clipboard.writeText(out.value).then(() => {
+    const orig = btn.innerText;
+    btn.innerText = "✓ Prompt Copiado!";
+    setTimeout(() => { btn.innerText = orig; }, 1100);
+  });
+}
+
+function baixarPromptTxt() {
+  const out = document.getElementById('promptGeradoOutput');
+  if (!out || !out.value.trim()) {
+    alert("Não há prompt gerado para baixar.");
+    return;
+  }
+  const blob = new Blob([out.value], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "prompt-atribuicao-pedidos.txt";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function limparPromptAtendimento() {
+  document.getElementById('rawCsvInputPrompt').value = "";
+  document.getElementById('inputCsvAtendimento').value = "";
+  document.getElementById('promptGeradoOutput').value = "";
+  document.getElementById('promptResumoContagem').textContent = "0 registros formatados";
+}
