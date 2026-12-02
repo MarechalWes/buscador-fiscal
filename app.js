@@ -1567,8 +1567,7 @@ function gerarPromptAtribuicao() {function gerarPromptAtribuicao() {
   const qtdChars = textoFinal.length;
   const alertaLimite = qtdChars > 10000 ? " ⚠️ EXCEDEU 10.000 CARACTERES (reduza o CSV ou desmarque Filial)" : " ✅ Dentro do limite de 10.000";
   resumoEl.textContent = `${lista.length} registros | ${qtdChars.toLocaleString('pt-BR')} caracteres${alertaLimite}`;
-}
-                                  
+}                           
 function copiarPromptAtribuicao(btn) {
   const out = document.getElementById('promptGeradoOutput');
   if (!out || !out.value.trim()) {
