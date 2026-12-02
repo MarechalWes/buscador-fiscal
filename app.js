@@ -1516,7 +1516,7 @@ function parsearRegistrosAtendimento(texto) {
   return registros;
 }
 
-function gerarPromptAtribuicao() {
+function gerarPromptAtribuicao() {function gerarPromptAtribuicao() {
   const rawTexto = document.getElementById('rawCsvInputPrompt').value;
   const outputEl = document.getElementById('promptGeradoOutput');
   const resumoEl = document.getElementById('promptResumoContagem');
@@ -1536,39 +1536,39 @@ function gerarPromptAtribuicao() {
     lista = lista.filter(r => normalizar(r.tipo) === filtroTipo);
   }
 
-  resumoEl.textContent = `${lista.length} ${lista.length === 1 ? 'registro formatado' : 'registros formatados'}`;
-
   if (lista.length === 0) {
     outputEl.value = "";
+    resumoEl.textContent = "0 registros formatados | 0/10.000 caracteres";
     return;
   }
 
   const linhasFormatadas = lista.map(r => {
     const tipoUpper = (r.tipo || "DOC").toUpperCase();
     const pedLimpo = r.pedido || "SEM_PEDIDO";
-    const extraTipo = incluirTipo ? `[${tipoUpper}] ` : "";
-    const extraFilial = (incluirFilial && r.filial && r.filial !== "—") ? ` | Filial: ${r.filial}` : "";
+    const extraTipo = incluirTipo ? `${tipoUpper} ` : "";
+    const extraFilial = (incluirFilial && r.filial && r.filial !== "—") ? ` | ${r.filial}` : "";
 
     if (estilo === "linha_unica") {
-      return `${extraTipo}Nota ${r.doc} | Fornecedor: ${r.fornecedor} (${r.cnpj})${extraFilial} = Atribua o pedido "${pedLimpo}"`;
+      return `${extraTipo}Nota ${r.doc} | ${r.cnpj} (${r.fornecedor})${extraFilial} = Pedido ${pedLimpo}`;
     }
     if (estilo === "original") {
       const prefixoTipo = incluirTipo ? `(${tipoUpper}) ` : "";
       const sufixoFilial = (incluirFilial && r.filial && r.filial !== "—") ? `, filial ${r.filial}` : "";
       return `Fornecedor ${r.fornecedor}, CNPJ ${r.cnpj}, numero da nota ${r.doc}${prefixoTipo}${sufixoFilial}, atribua o pedido ${pedLimpo}.`;
     }
-    // Estilo padrão: regra no topo + lista
-    return `- ${extraTipo}Nota ${r.doc} | CNPJ ${r.cnpj} (${r.fornecedor})${extraFilial} -> Pedido SAP: "${pedLimpo}"`;
+    // Estilo padrão enxuto
+    return `${extraTipo}Nota ${r.doc} | CNPJ ${r.cnpj}${extraFilial} -> Pedido ${pedLimpo}`;
   });
 
-  if (estilo === "cabecalho") {
-    const cabecalho = "Localize cada documento fiscal pelo Número da Nota, Fornecedor e CNPJ (e tipo/filial quando informados) e atribua o respectivo Pedido SAP:";
-    outputEl.value = `${cabecalho}\n${linhasFormatadas.join("\n")}`;
-  } else {
-    outputEl.value = linhasFormatadas.join("\n");
-  }
-}
+  const cabecalho = "Localize cada nota/CT-e pelo número, CNPJ e tipo/filial e atribua o Pedido SAP:";
+  const textoFinal = `${cabecalho}\n${linhasFormatadas.join("\n")}`;
+  outputEl.value = textoFinal;
 
+  const qtdChars = textoFinal.length;
+  const alertaLimite = qtdChars > 10000 ? " ⚠️ EXCEDEU 10.000 CARACTERES (reduza o CSV ou desmarque Filial)" : " ✅ Dentro do limite de 10.000";
+  resumoEl.textContent = `${lista.length} registros | ${qtdChars.toLocaleString('pt-BR')} caracteres${alertaLimite}`;
+}
+                                  
 function copiarPromptAtribuicao(btn) {
   const out = document.getElementById('promptGeradoOutput');
   if (!out || !out.value.trim()) {
