@@ -124,7 +124,7 @@ function alternarModulo(bodyId, btnId, keyStorage) {
 }
 
 function recolherTodosModulos() {
-  ['ibgeBody', 'cfopBody', 'deparaBody', 'nfseCalcBody', 'keyBody'].forEach(id => {
+  ['ibgeBody', 'cfopBody', 'deparaBody', 'nfseCalcBody', 'keyBody', 'promptBody'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.style.display = 'none';
   });
@@ -133,6 +133,7 @@ function recolherTodosModulos() {
   const b3 = document.getElementById('btnCollapseDePara'); if (b3) b3.textContent = '➕ Expandir Módulo';
   const b4 = document.getElementById('btnToggleNfseCalc'); if (b4) b4.textContent = '➕ Expandir Módulo';
   const b5 = document.getElementById('btnToggleKey'); if (b5) b5.textContent = '➕ Expandir Módulo';
+  const b6 = document.getElementById('btnTogglePrompt'); if (b6) b6.textContent = '➕ Expandir Módulo';
 
   try {
     localStorage.setItem('ibge_col', 'recolhido');
@@ -140,11 +141,12 @@ function recolherTodosModulos() {
     localStorage.setItem('depara_col', 'recolhido');
     localStorage.setItem('nfse_calc_col', 'recolhido');
     localStorage.setItem('key_col', 'recolhido');
+    localStorage.setItem('prompt_col', 'recolhido');
   } catch(e){}
 }
 
 function expandirTodosModulos() {
-  ['ibgeBody', 'cfopBody', 'deparaBody', 'nfseCalcBody', 'keyBody'].forEach(id => {
+  ['ibgeBody', 'cfopBody', 'deparaBody', 'nfseCalcBody', 'keyBody', 'promptBody'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.style.display = 'flex';
   });
@@ -153,6 +155,7 @@ function expandirTodosModulos() {
   const b3 = document.getElementById('btnCollapseDePara'); if (b3) b3.textContent = '➖ Recolher Módulo';
   const b4 = document.getElementById('btnToggleNfseCalc'); if (b4) b4.textContent = '➖ Recolher Módulo';
   const b5 = document.getElementById('btnToggleKey'); if (b5) b5.textContent = '➖ Recolher Módulo';
+  const b6 = document.getElementById('btnTogglePrompt'); if (b6) b6.textContent = '➖ Recolher Módulo';
 
   try {
     localStorage.setItem('ibge_col', 'aberto');
@@ -160,6 +163,7 @@ function expandirTodosModulos() {
     localStorage.setItem('depara_col', 'aberto');
     localStorage.setItem('nfse_calc_col', 'aberto');
     localStorage.setItem('key_col', 'aberto');
+    localStorage.setItem('prompt_col', 'aberto');
   } catch(e){}
 }
 
@@ -169,7 +173,8 @@ function carregarEstadosModulosSalvos() {
     { body: 'cfopBody', btn: 'btnToggleCfop', key: 'cfop_col' },
     { body: 'deparaBody', btn: 'btnCollapseDePara', key: 'depara_col' },
     { body: 'nfseCalcBody', btn: 'btnToggleNfseCalc', key: 'nfse_calc_col' },
-    { body: 'keyBody', btn: 'btnToggleKey', key: 'key_col' }
+    { body: 'keyBody', btn: 'btnToggleKey', key: 'key_col' },
+    { body: 'promptBody', btn: 'btnTogglePrompt', key: 'prompt_col' }
   ];
   modulos.forEach(m => {
     try {
@@ -483,7 +488,7 @@ function limparAmbosCamposCalculadora() {
   document.getElementById('calcValorDesconto').value = "";
   document.getElementById('calcValorLiquidoInput').value = "";
   document.getElementById('boxDiagnosticoReverso').style.display = 'none';
-  
+
   aliqRetencoes.issqn = 0;
   aliqRetencoes.irrf = 0;
   aliqRetencoes.pcc = 0;
@@ -600,7 +605,7 @@ function executarEngenhariaReversa() {
           const diff = Math.abs(totalSimulado - diffImpostos);
           if (diff < menorDiff && diff <= 0.05) {
             menorDiff = diff;
-            
+
             const partes = [];
             if (ir > 0) partes.push(`IRRF ${(ir*100).toFixed(1).replace('.0', '')}%`);
             if (pc > 0) partes.push("PCC 4,65%");
@@ -1516,7 +1521,7 @@ function parsearRegistrosAtendimento(texto) {
   return registros;
 }
 
-function gerarPromptAtribuicao() {function gerarPromptAtribuicao() {
+function gerarPromptAtribuicao() {
   const rawTexto = document.getElementById('rawCsvInputPrompt').value;
   const outputEl = document.getElementById('promptGeradoOutput');
   const resumoEl = document.getElementById('promptResumoContagem');
@@ -1567,7 +1572,8 @@ function gerarPromptAtribuicao() {function gerarPromptAtribuicao() {
   const qtdChars = textoFinal.length;
   const alertaLimite = qtdChars > 10000 ? " ⚠️ EXCEDEU 10.000 CARACTERES (reduza o CSV ou desmarque Filial)" : " ✅ Dentro do limite de 10.000";
   resumoEl.textContent = `${lista.length} registros | ${qtdChars.toLocaleString('pt-BR')} caracteres${alertaLimite}`;
-}                           
+}
+
 function copiarPromptAtribuicao(btn) {
   const out = document.getElementById('promptGeradoOutput');
   if (!out || !out.value.trim()) {
