@@ -535,6 +535,17 @@
 
       <textarea id="rawCsvInputPrompt" class="prompt-raw-textarea" rows="4" placeholder="Selecione um arquivo .csv acima ou cole aqui as linhas do relatório de atendimento fiscal (separadas por ; ou tabulação)..." oninput="gerarPromptAtribuicao()"></textarea>
 
+<div style="display:flex; flex-direction:column; gap:6px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.74rem; font-weight:800; text-transform:uppercase; color:var(--brand-green);">Regras / Instruções Fixas no Topo do Prompt</span>
+          <button class="pill" style="padding:2px 8px; font-size:0.68rem;" onclick="resetarRegrasPrompt()">Restaurar Regras Padrão</button>
+        </div>
+        <textarea id="regrasExtrasPrompt" class="prompt-raw-textarea" rows="5" oninput="gerarPromptAtribuicao()">Regras de Utilização SAP (quando aplicável):
+- CFOP 5101, 5102, 5103, 6101, 6102 -> Utilização "Uso Consumo"
+- CFOP 5405 -> Utilização "Uso Consumo ST"
+- CFOP 5655, 5656 -> Utilização "Combustível" (exceção: item for graxa -> "Uso Consumo")</textarea>
+      </div>
+      
       <div class="prompt-output-header">
         <span id="promptResumoContagem" style="font-size:0.78rem; color:var(--text-muted); font-weight:700;">0 registros formatados</span>
         <div style="display:flex; gap:8px;">
