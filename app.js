@@ -9,6 +9,11 @@ const ufsPrefix = {
 const sulSudesteSemES = ["SP", "RJ", "MG", "PR", "SC", "RS"];
 const norteNordesteCO_ES = ["AC","AP","AM","PA","RO","RR","TO","AL","BA","CE","MA","PB","PE","PI","RN","SE","DF","GO","MT","MS","ES"];
 
+const REGRAS_PADRAO_PROMPT = `Regras de Utilização SAP (quando aplicável):
+- CFOP 5101, 5102, 5103, 6101, 6102 -> Utilização "Uso Consumo"
+- CFOP 5405 -> Utilização "Uso Consumo ST"
+- CFOP 5655, 5656 -> Utilização "Combustível" (exceção: item for graxa -> "Uso Consumo")`;
+
 const baseOfflinePadrao = [
   {c:"5003207", n:"Corumbá", u:"MS"},
   {c:"5002704", n:"Campo Grande", u:"MS"},
@@ -1521,10 +1526,19 @@ function parsearRegistrosAtendimento(texto) {
   return registros;
 }
 
+function resetarRegrasPrompt() {
+  const el = document.getElementById('regrasExtrasPrompt');
+  if (el) {
+    el.value = REGRAS_PADRAO_PROMPT;
+    gerarPromptAtribuicao();
+  }
+}
+
 function gerarPromptAtribuicao() {
   const rawTexto = document.getElementById('rawCsvInputPrompt').value;
   const outputEl = document.getElementById('promptGeradoOutput');
   const resumoEl = document.getElementById('promptResumoContagem');
+  const regrasEl = document.getElementById('regrasExtrasPrompt');
 
   const filtroTipo = document.getElementById('filtroTipoDocPrompt').value;
   const estilo = document.getElementById('estiloPromptSelect').value;
@@ -1561,12 +1575,12 @@ function gerarPromptAtribuicao() {
       const sufixoFilial = (incluirFilial && r.filial && r.filial !== "—") ? `, filial ${r.filial}` : "";
       return `Fornecedor ${r.fornecedor}, CNPJ ${r.cnpj}, numero da nota ${r.doc}${prefixoTipo}${sufixoFilial}, atribua o pedido ${pedLimpo}.`;
     }
-    // Estilo padrão enxuto
     return `${extraTipo}Nota ${r.doc} | CNPJ ${r.cnpj}${extraFilial} -> Pedido ${pedLimpo}`;
   });
 
   const cabecalho = "Localize cada nota/CT-e pelo número, CNPJ e tipo/filial e atribua o Pedido SAP:";
-  const textoFinal = `${cabecalho}\n${linhasFormatadas.join("\n")}`;
+  const regrasTxt = regrasEl && regrasEl.value.trim() ? `\n${regrasEl.value.trim()}\n` : "\n";
+  const textoFinal = `${cabecalho}${regrasTxt}\n${linhasFormatadas.join("\n")}`;
   outputEl.value = textoFinal;
 
   const qtdChars = textoFinal.length;
