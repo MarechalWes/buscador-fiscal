@@ -10,6 +10,7 @@ const sulSudesteSemES = ["SP", "RJ", "MG", "PR", "SC", "RS"];
 const norteNordesteCO_ES = ["AC","AP","AM","PA","RO","RR","TO","AL","BA","CE","MA","PB","PE","PI","RN","SE","DF","GO","MT","MS","ES"];
 
 const REGRAS_PADRAO_PROMPT = `Se o documento já tiver algum pedido atribuído e for diferente do pedido informado abaixo, substitua todos os pedidos anteriores pelo pedido informado nesta lista.
+Para documentos CTE: na maioria dos casos o pedido de compra tem apenas uma linha, então aloque a primeira linha do pedido do CT-e para todos os CT-es.
 
 Regras de Utilização SAP (quando aplicável):
 - CFOP 5101, 5102, 5103, 6101, 6102, 5929 -> Utilização "Uso Consumo" (exceção: item for MASSA DE TAMPONAMENTO -> "INDUSTRIALIZAÇÃO")
