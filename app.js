@@ -9,9 +9,11 @@ const ufsPrefix = {
 const sulSudesteSemES = ["SP", "RJ", "MG", "PR", "SC", "RS"];
 const norteNordesteCO_ES = ["AC","AP","AM","PA","RO","RR","TO","AL","BA","CE","MA","PB","PE","PI","RN","SE","DF","GO","MT","MS","ES"];
 
-const REGRAS_PADRAO_PROMPT = `Regras de Utilização SAP (quando aplicável):
-- CFOP 5101, 5102, 5103, 6101, 6102 -> Utilização "Uso Consumo"
-- CFOP 5405 -> Utilização "Uso Consumo ST"
+const REGRAS_PADRAO_PROMPT = `Se o documento já tiver algum pedido atribuído e for diferente do pedido informado abaixo, substitua todos os pedidos anteriores pelo pedido informado nesta lista.
+
+Regras de Utilização SAP (quando aplicável):
+- CFOP 5101, 5102, 5103, 6101, 6102, 5929 -> Utilização "Uso Consumo" (exceção: item for MASSA DE TAMPONAMENTO -> "INDUSTRIALIZAÇÃO")
+- CFOP 5405, 5403 -> Utilização "Uso Consumo ST"
 - CFOP 5655, 5656 -> Utilização "Combustível" (exceção: item for graxa -> "Uso Consumo")`;
 
 const baseOfflinePadrao = [
