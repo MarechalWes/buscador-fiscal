@@ -208,11 +208,26 @@ async function carregarImpostos() {
   try {
     const res = await fetch('impostos.json');
     if (res.ok) {
-      dbImpostos = await res.json();
+      const dados = await res.json();
+      if (Array.isArray(dados) && dados.length > 0) {
+        dbImpostos = dados;
+        try { localStorage.setItem('db_impostos_cache_v1', JSON.stringify(dados)); } catch (e) {}
+        return;
+      }
     }
   } catch (e) {
-    console.warn("Carregamento de impostos.json via rede offline/bloqueado.", e);
+    console.warn("Falha ao buscar impostos.json pela rede, tentando cache local.", e);
   }
+
+  try {
+    const cached = localStorage.getItem('db_impostos_cache_v1');
+    if (cached) {
+      const parsed = JSON.parse(cached);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        dbImpostos = parsed;
+      }
+    }
+  } catch (e) {}
 }
 
 /* DE-PARA DE IMPOSTOS */
