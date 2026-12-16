@@ -15,7 +15,10 @@ Para documentos CTE: na maioria dos casos o pedido de compra tem apenas uma linh
 Regras de Utilização SAP (quando aplicável):
 - CFOP 5101, 5102, 5103, 6101, 6102, 5929 -> Utilização "Uso Consumo" (exceção: item for MASSA DE TAMPONAMENTO -> "INDUSTRIALIZAÇÃO")
 - CFOP 5405, 5403 -> Utilização "Uso Consumo ST"
-- CFOP 5655, 5656 -> Utilização "Combustível" (exceção: item for graxa -> "Uso Consumo")`;
+- CFOP 5655, 5656 -> Utilização "Combustível" (exceção: item for graxa -> "Uso Consumo")
+
+Ao final da resposta, retorne os identificadores/chaves encontrados separados nos grupos:
+('NFS', 'NF sem_vinculo_com_cte', 'NF restante', 'CT')`;
 
 const baseOfflinePadrao = [
   {c:"5003207", n:"Corumbá", u:"MS"},
