@@ -108,6 +108,7 @@ let aliqRetencoes = {
   inss: 0.0
 };
 let diferencaAtipicaDetectada = 0;
+let lotesPromptGerados = [];
 
 function normalizar(txt) {
   if (!txt) return "";
@@ -203,7 +204,7 @@ function carregarEstadosModulosSalvos() {
   });
 }
 
-/* CARREGAR BASE DE IMPOSTOS JSON */
+/* CARREGAR BASE DE IMPOSTOS JSON COM CACHE LOCAL */
 async function carregarImpostos() {
   try {
     const res = await fetch('impostos.json');
@@ -1555,11 +1556,42 @@ function resetarRegrasPrompt() {
   }
 }
 
+function montarTextoLote(cabecalho, regrasTxt, linhasLote) {
+  const parteRegras = regrasTxt ? `\n${regrasTxt}\n` : "\n";
+  return `${cabecalho}${parteRegras}\n${linhasLote.join("\n")}`;
+}
+
+function renderizarLoteSelecionado() {
+  const selectLote = document.getElementById('lotePromptSelect');
+  const outputEl = document.getElementById('promptGeradoOutput');
+  const resumoEl = document.getElementById('promptResumoContagem');
+
+  if (!lotesPromptGerados.length) {
+    if (outputEl) outputEl.value = "";
+    if (resumoEl) resumoEl.textContent = "0 registros formatados | 0/10.000 caracteres";
+    return;
+  }
+
+  const idx = selectLote
+    ? Math.max(0, Math.min(lotesPromptGerados.length - 1, parseInt(selectLote.value || "0", 10)))
+    : 0;
+  const lote = lotesPromptGerados[idx];
+  outputEl.value = lote.texto;
+
+  const qtdChars = lote.texto.length;
+  const statusLimite = qtdChars > 10000
+    ? " ⚠️ acima de 10.000 (desmarque Filial)"
+    : " ✅ <= 10.000 caracteres";
+
+  resumoEl.textContent = `Lote ${idx + 1}/${lotesPromptGerados.length} (${lote.inicio}–${lote.fim} de ${lote.total} registros) | ${qtdChars.toLocaleString('pt-BR')} caracteres${statusLimite}`;
+}
+
 function gerarPromptAtribuicao() {
   const rawTexto = document.getElementById('rawCsvInputPrompt').value;
   const outputEl = document.getElementById('promptGeradoOutput');
   const resumoEl = document.getElementById('promptResumoContagem');
   const regrasEl = document.getElementById('regrasExtrasPrompt');
+  const selectLote = document.getElementById('lotePromptSelect');
 
   const filtroTipo = document.getElementById('filtroTipoDocPrompt').value;
   const estilo = document.getElementById('estiloPromptSelect').value;
@@ -1576,7 +1608,9 @@ function gerarPromptAtribuicao() {
     lista = lista.filter(r => normalizar(r.tipo) === filtroTipo);
   }
 
+  lotesPromptGerados = [];
   if (lista.length === 0) {
+    if (selectLote) selectLote.innerHTML = '<option value="0">Lote: 1 único</option>';
     outputEl.value = "";
     resumoEl.textContent = "0 registros formatados | 0/10.000 caracteres";
     return;
@@ -1600,13 +1634,47 @@ function gerarPromptAtribuicao() {
   });
 
   const cabecalho = "Localize cada nota/CT-e pelo número, CNPJ e tipo/filial e atribua o Pedido SAP:";
-  const regrasTxt = regrasEl && regrasEl.value.trim() ? `\n${regrasEl.value.trim()}\n` : "\n";
-  const textoFinal = `${cabecalho}${regrasTxt}\n${linhasFormatadas.join("\n")}`;
-  outputEl.value = textoFinal;
+  const regrasTxt = regrasEl && regrasEl.value.trim() ? regrasEl.value.trim() : "";
+  const LIMITE_CHARS = 10000;
 
-  const qtdChars = textoFinal.length;
-  const alertaLimite = qtdChars > 10000 ? " ⚠️ EXCEDEU 10.000 CARACTERES (reduza o CSV ou desmarque Filial)" : " ✅ Dentro do limite de 10.000";
-  resumoEl.textContent = `${lista.length} registros | ${qtdChars.toLocaleString('pt-BR')} caracteres${alertaLimite}`;
+  let atualLinhas = [];
+  let inicioIdx = 0;
+
+  for (let i = 0; i < linhasFormatadas.length; i++) {
+    const candidato = [...atualLinhas, linhasFormatadas[i]];
+    const textoCandidato = montarTextoLote(cabecalho, regrasTxt, candidato);
+
+    if (textoCandidato.length > LIMITE_CHARS && atualLinhas.length > 0) {
+      lotesPromptGerados.push({
+        inicio: inicioIdx + 1,
+        fim: i,
+        total: linhasFormatadas.length,
+        texto: montarTextoLote(cabecalho, regrasTxt, atualLinhas)
+      });
+      atualLinhas = [linhasFormatadas[i]];
+      inicioIdx = i;
+    } else {
+      atualLinhas = candidato;
+    }
+  }
+
+  if (atualLinhas.length > 0) {
+    lotesPromptGerados.push({
+      inicio: inicioIdx + 1,
+      fim: linhasFormatadas.length,
+      total: linhasFormatadas.length,
+      texto: montarTextoLote(cabecalho, regrasTxt, atualLinhas)
+    });
+  }
+
+  if (selectLote) {
+    selectLote.innerHTML = lotesPromptGerados
+      .map((l, idx) => `<option value="${idx}">Lote ${idx + 1}/${lotesPromptGerados.length} (${l.inicio}–${l.fim})</option>`)
+      .join("");
+    selectLote.value = "0";
+  }
+
+  renderizarLoteSelecionado();
 }
 
 function copiarPromptAtribuicao(btn) {
@@ -1641,5 +1709,8 @@ function limparPromptAtendimento() {
   document.getElementById('rawCsvInputPrompt').value = "";
   document.getElementById('inputCsvAtendimento').value = "";
   document.getElementById('promptGeradoOutput').value = "";
+  const selectLote = document.getElementById('lotePromptSelect');
+  if (selectLote) selectLote.innerHTML = '<option value="0">Lote: 1 único</option>';
+  lotesPromptGerados = [];
   document.getElementById('promptResumoContagem').textContent = "0 registros formatados";
 }
