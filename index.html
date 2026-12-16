@@ -502,7 +502,7 @@
     </div>
 
     <div id="promptBody" style="display:flex; flex-direction:column; gap:14px;">
-      <div class="prompt-toolbar">
+<div class="prompt-toolbar">
         <label class="btn-upload-csv" for="inputCsvAtendimento">
           📂 Importar CSV do Relatório
         </label>
@@ -518,6 +518,10 @@
           <option value="cabecalho">Estilo 1: Regra no Topo + Lista (Recomendado)</option>
           <option value="linha_unica">Estilo 2: Linha Estruturada (= Atribua o pedido)</option>
           <option value="original">Estilo 3: Frase Corrida (Fornecedor, CNPJ, Nota...)</option>
+        </select>
+
+        <select id="lotePromptSelect" class="prompt-select" onchange="renderizarLoteSelecionado()" title="Alternar lote quando o prompt passar de 10.000 caracteres">
+          <option value="0">Lote: 1 único (se couber)</option>
         </select>
 
         <label class="prompt-check">
