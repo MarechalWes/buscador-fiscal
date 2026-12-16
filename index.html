@@ -490,9 +490,8 @@
       </div>
     </div>
   </div>
-</div>
 
-<!-- 6. GERADOR DE PROMPT PARA ATRIBUIÇÃO DE PEDIDOS (CSV) -->
+  <!-- 6. GERADOR DE PROMPT PARA ATRIBUIÇÃO DE PEDIDOS (CSV) -->
   <div class="prompt-module-card">
     <div class="module-header">
       <div class="module-title">🤖 Gerador de Prompt para Atribuir Pedidos <span>(Exportar CSV ➔ Prompt IA)</span></div>
@@ -502,7 +501,7 @@
     </div>
 
     <div id="promptBody" style="display:flex; flex-direction:column; gap:14px;">
-<div class="prompt-toolbar">
+      <div class="prompt-toolbar">
         <label class="btn-upload-csv" for="inputCsvAtendimento">
           📂 Importar CSV do Relatório
         </label>
@@ -539,17 +538,23 @@
 
       <textarea id="rawCsvInputPrompt" class="prompt-raw-textarea" rows="4" placeholder="Selecione um arquivo .csv acima ou cole aqui as linhas do relatório de atendimento fiscal (separadas por ; ou tabulação)..." oninput="gerarPromptAtribuicao()"></textarea>
 
-<div style="display:flex; flex-direction:column; gap:6px;">
+      <div style="display:flex; flex-direction:column; gap:6px;">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <span style="font-size:0.74rem; font-weight:800; text-transform:uppercase; color:var(--brand-green);">Regras / Instruções Fixas no Topo do Prompt</span>
           <button class="pill" style="padding:2px 8px; font-size:0.68rem;" onclick="resetarRegrasPrompt()">Restaurar Regras Padrão</button>
         </div>
-        <textarea id="regrasExtrasPrompt" class="prompt-raw-textarea" rows="5" oninput="gerarPromptAtribuicao()">Regras de Utilização SAP (quando aplicável):
-- CFOP 5101, 5102, 5103, 6101, 6102 -> Utilização "Uso Consumo"
-- CFOP 5405 -> Utilização "Uso Consumo ST"
-- CFOP 5655, 5656 -> Utilização "Combustível" (exceção: item for graxa -> "Uso Consumo")</textarea>
+        <textarea id="regrasExtrasPrompt" class="prompt-raw-textarea" rows="6" oninput="gerarPromptAtribuicao()">Se o documento já tiver algum pedido atribuído e for diferente do pedido informado abaixo, substitua todos os pedidos anteriores pelo pedido informado nesta lista.
+Para documentos CTE: na maioria dos casos o pedido de compra tem apenas uma linha, então aloque a primeira linha do pedido do CT-e para todos os CT-es.
+
+Regras de Utilização SAP (quando aplicável):
+- CFOP 5101, 5102, 5103, 6101, 6102, 5929 -> Utilização "Uso Consumo" (exceção: item for MASSA DE TAMPONAMENTO -> "INDUSTRIALIZAÇÃO")
+- CFOP 5405, 5403 -> Utilização "Uso Consumo ST"
+- CFOP 5655, 5656 -> Utilização "Combustível" (exceção: item for graxa -> "Uso Consumo")
+
+Ao final da resposta, retorne os identificadores/chaves encontrados separados nos grupos:
+('NFS', 'NF sem_vinculo_com_cte', 'NF restante', 'CT')</textarea>
       </div>
-      
+
       <div class="prompt-output-header">
         <span id="promptResumoContagem" style="font-size:0.78rem; color:var(--text-muted); font-weight:700;">0 registros formatados</span>
         <div style="display:flex; gap:8px;">
@@ -561,7 +566,8 @@
       <textarea id="promptGeradoOutput" class="prompt-output-textarea" rows="7" readonly placeholder="O prompt formatado aparecerá aqui pronto para copiar e colar na IA..."></textarea>
     </div>
   </div>
-  
+</div>
+
 <script src="app.js"></script>
 </body>
 </html>
