@@ -17,6 +17,12 @@ Regra de alocação de linhas do Pedido de Compra (mesmo pedido para várias not
 - Aloque na linha que bater com preço unitário, quantidade e saldo disponível; se a linha anterior fechou/zerou o saldo ou não bater, use a próxima linha disponível do mesmo pedido.
 - Se não sobrar saldo suficiente em nenhuma linha do pedido, não force na linha esgotada e sinalize a nota para conferência/outro pedido.
 
+Regra de Utilização por Projeto (quando houver Projeto preenchido, sem ser CR):
+- Após atribuir o pedido e a linha, se a alocação tiver Projeto (sem ser Centro de Resultado / CR):
+  * NF-e -> Utilização "33 - ATIVO IMOBILIZADO"
+  * NFS-e / Serviço -> Utilização "73 - SERVIÇO ATIVO IMOB"
+  * CT-e -> seguir a regra automática padrão do CT-e
+
 Regras de Utilização SAP (quando aplicável):
 - CFOP 5101, 5102, 5103, 6101, 6102, 5929 -> Utilização "Uso Consumo" (exceção: item for MASSA DE TAMPONAMENTO -> "INDUSTRIALIZAÇÃO")
 - CFOP 5405, 5403 -> Utilização "Uso Consumo ST"
