@@ -31,7 +31,7 @@ const REGRAS_PADRAO_PROMPT = `1. Tratamento de Esboço e Notas Já Lançadas:
 5. Regras de Utilização SAP (quando aplicável):
 - CFOP 5101, 5102, 5103, 6101, 6102, 5929 -> Utilização "Uso Consumo" (exceção: item for MASSA DE TAMPONAMENTO -> "INDUSTRIALIZAÇÃO")
 - CFOP 5405, 5403 -> Utilização "Uso Consumo ST"
-- CFOP 5655, 5656 -> Utilização "Combustível" (exceção: item for graxa -> "Uso Consumo")
+- CFOP 5655, 5656 -> Utilização "Combustível" (exceções: item for graxa ou GLP em vasilhame / empilhadeira -> "41 - Uso Consumo")
 
 Ao final da resposta, retorne os identificadores/chaves encontrados separados nos grupos:
 ('NFS', 'NF sem_vinculo_com_cte', 'NF restante', 'CT')`;
