@@ -13,8 +13,9 @@ const REGRAS_PADRAO_PROMPT = `1. Tratamento de Esboço e Notas Já Lançadas:
 - Se o documento estiver em ESBOÇO, cancele/exclua o esboço primeiro para permitir a nova conferência e reatribuição completa conforme a listagem enviada.
 - Se o documento já estiver LANÇADO / ESCRITURADO, não cancele o lançamento; apenas reporte o status/conferência sem tentar cancelar.
 
-2. Substituição e Atribuição de Pedido:
-- Se o documento já tiver algum pedido atribuído e for diferente do pedido informado abaixo, substitua todos os pedidos anteriores pelo pedido informado nesta lista.
+2. Substituição e Múltiplos Pedidos (mesmo documento):
+- Se o mesmo documento (Tipo + Número + CNPJ) aparecer mais de uma vez na lista com Pedidos SAP diferentes, NÃO sobrescreva nem descarte o segundo pedido: associe TODOS os pedidos informados no bloco "Gerenciar pedidos" da nota.
+- Se o documento aparecer apenas uma vez e já tiver algum pedido diferente do informado, substitua pelos pedidos desta lista.
 - Para documentos CTE: na maioria dos casos o pedido de compra tem apenas uma linha, então aloque a primeira linha do pedido do CT-e para todos os CT-es.
 
 3. Alocação de Linhas do Pedido de Compra (mesmo pedido para várias notas):
